@@ -3,25 +3,27 @@ import pickle
 
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
-from sklearn.ensemble import AdaBoostRegressor
-from sklearn.tree import DecisionTreeRegressor
 
-# Load Dataset
-df = pd.read_csv("data/creator_revenue.csv")
+from sklearn.linear_model import LinearRegression
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.ensemble import GradientBoostingRegressor
+from sklearn.ensemble import StackingRegressor
 
-# Features
+# Load Data
+df = pd.read_csv("data/freelance_projects.csv")
+
 X = df[
     [
-        "subscribers",
-        "monthly_views",
-        "engagement_rate",
-        "uploads_per_month",
-        "experience_years"
+        "complexity",
+        "dev_hours",
+        "features",
+        "team_size",
+        "client_level",
+        "duration_months"
     ]
 ]
 
-# Target
-y = df["revenue"]
+y = df["budget"]
 
 # Split
 X_train, X_test, y_train, y_test = train_test_split(
@@ -36,23 +38,25 @@ scaler = StandardScaler()
 
 X_train_scaled = scaler.fit_transform(X_train)
 
-# Base Learner
-base_model = DecisionTreeRegressor(max_depth=4)
+# Base Models
+estimators = [
+    ("rf", RandomForestRegressor(n_estimators=100)),
+    ("gb", GradientBoostingRegressor())
+]
 
-# AdaBoost
-model = AdaBoostRegressor(
-    estimator=base_model,
-    n_estimators=150,
-    learning_rate=0.1,
-    random_state=42
+# Stacking Model
+model = StackingRegressor(
+    estimators=estimators,
+    final_estimator=LinearRegression()
 )
 
+# Train
 model.fit(X_train_scaled, y_train)
 
 # Save
 pickle.dump(
     model,
-    open("models/adaboost_model.pkl", "wb")
+    open("models/stacking_regressor.pkl", "wb")
 )
 
 pickle.dump(
@@ -60,4 +64,4 @@ pickle.dump(
     open("models/scaler.pkl", "wb")
 )
 
-print("AdaBoost Regressor Saved Successfully")
+print("Stacking Regressor Saved Successfully")

@@ -2,23 +2,20 @@ import streamlit as st
 import pickle
 import numpy as np
 
-# Page Config
 st.set_page_config(
-    page_title="Creator Revenue Forecaster",
-    page_icon="🎥",
+    page_title="Freelance Cost Estimator",
+    page_icon="💼",
     layout="centered"
 )
 
-# Load Model
 model = pickle.load(
-    open("models/adaboost_model.pkl", "rb")
+    open("models/stacking_regressor.pkl", "rb")
 )
 
 scaler = pickle.load(
     open("models/scaler.pkl", "rb")
 )
 
-# CSS
 st.markdown("""
 <style>
 
@@ -41,11 +38,11 @@ color:#38bdf8;
 .subtitle{
 text-align:center;
 font-size:18px;
-color:#cbd5e1;
+color:white;
 margin-bottom:20px;
 }
 
-.prediction{
+.result{
 background:linear-gradient(
 135deg,
 #10b981,
@@ -60,81 +57,73 @@ color:white;
 margin-top:20px;
 }
 
-.stButton>button{
-width:100%;
-height:3em;
-border-radius:10px;
-background:#2563eb;
-color:white;
-font-size:18px;
-font-weight:bold;
-}
-
 </style>
 """, unsafe_allow_html=True)
 
-# Title
-
 st.markdown(
-'<div class="title">Creator Revenue Forecaster</div>',
+'<div class="title">AI Freelance Project Cost Estimator</div>',
 unsafe_allow_html=True
 )
 
 st.markdown(
-'<div class="subtitle">Estimate monthly creator earnings using AdaBoost Regression</div>',
+'<div class="subtitle">Predict project budget using Stacking Regression</div>',
 unsafe_allow_html=True
 )
 
-# Inputs
-
-subs = st.number_input(
-"Subscribers",
-100,
-500000,
-10000
-)
-
-views = st.number_input(
-"Monthly Views",
-1000,
-5000000,
-50000
-)
-
-engagement = st.slider(
-"Engagement Rate (%)",
-1.0,
-15.0,
-5.0
-)
-
-uploads = st.slider(
-"Uploads Per Month",
+complexity = st.slider(
+"Project Complexity",
 1,
-60,
-10
+10,
+5
 )
 
-experience = st.slider(
-"Experience (Years)",
+hours = st.slider(
+"Development Hours",
+20,
+1000,
+200
+)
+
+features = st.slider(
+"Number of Features",
+1,
+100,
+15
+)
+
+team = st.slider(
+"Team Members",
 1,
 20,
 3
 )
 
-# Prediction
+client = st.slider(
+"Client Experience Level",
+1,
+5,
+3
+)
 
-if st.button("Forecast Revenue"):
+duration = st.slider(
+"Duration (Months)",
+1,
+12,
+3
+)
 
-    data = np.array(
-        [[
-            subs,
-            views,
-            engagement,
-            uploads,
-            experience
-        ]]
-    )
+if st.button("Estimate Budget"):
+
+    data = np.array([
+        [
+            complexity,
+            hours,
+            features,
+            team,
+            client,
+            duration
+        ]
+    ])
 
     scaled = scaler.transform(data)
 
@@ -142,8 +131,8 @@ if st.button("Forecast Revenue"):
 
     st.markdown(
         f"""
-        <div class='prediction'>
-        Estimated Monthly Revenue<br>
+        <div class='result'>
+        Estimated Budget<br>
         $ {prediction[0]:,.2f}
         </div>
         """,
